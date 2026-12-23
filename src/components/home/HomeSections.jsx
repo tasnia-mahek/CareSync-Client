@@ -1,8 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Baby,
+  Bone,
+  Brain,
   CalendarDays,
   CreditCard,
+  HeartPulse,
+  ScanFace,
   Stethoscope,
   Video,
 } from "lucide-react";
@@ -38,6 +43,15 @@ const steps = [
   },
 ];
 
+const departmentIcons = {
+  Cardiology: HeartPulse,
+  Neurology: Brain,
+  Pediatrics: Baby,
+  Dermatology: ScanFace,
+  Orthopedics: Bone,
+  "General Medicine": Stethoscope,
+};
+
 export function HomeSections() {
   return (
     <>
@@ -56,18 +70,29 @@ export function HomeSections() {
           }
         />
         <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-          {departments.map((department) => (
-            <Link
-              className={`flex min-h-[140px] flex-col justify-between gap-4 rounded-xl p-5 transition-transform hover:-translate-y-1 ${department.color} ${department.foreground}`}
-              href={`/departments/${department.slug}`}
-              key={department.slug}
-            >
-              <span className="text-base font-bold">{department.name}</span>
-              <span className="text-xs leading-5 opacity-85">
-                {department.description}
-              </span>
-            </Link>
-          ))}
+          {departments.map((department) => {
+            const Icon = departmentIcons[department.name];
+
+            return (
+              <Link
+                className="flex h-full min-h-[160px] flex-col items-start gap-4 rounded-xl border border-[#ead9e8] bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#6b2d6b] hover:shadow-[0_8px_24px_rgba(42,20,48,0.12)]"
+                href={`/departments/${department.slug}`}
+                key={department.slug}
+              >
+                <span className="flex size-11 items-center justify-center rounded-full bg-[#f7eff6] text-[#6b2d6b]">
+                  <Icon aria-hidden="true" size={20} strokeWidth={2} />
+                </span>
+                <span>
+                  <span className="block text-base font-bold text-[#2a1430]">
+                    {department.name}
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 text-[#526477]">
+                    {department.description}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
