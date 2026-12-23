@@ -14,7 +14,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html data-scroll-behavior="smooth" lang="en">
       <body className="flex min-h-screen flex-col">
         <SiteNavbar />
         <main className="flex-1">{children}</main>
