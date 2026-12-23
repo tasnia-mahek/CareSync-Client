@@ -18,9 +18,11 @@ Responsive telehealth and specialist booking UI built with Next.js App Router, J
 5. Open `http://localhost:3000`.
 
 Better Auth is available at `/api/auth/*` and stores users and sessions in
-MongoDB. The login and registration screens are connected in a later setup
-step. Set `ADMIN_SEED_PASSWORD` in `.env.local` and run `npm run seed:admin` to
-create `admin@caresync.com`. Booking and payment processing are not implemented.
+MongoDB. Login and registration use Better Auth; Google sign-in is enabled when
+its OAuth credentials are configured. Set `ADMIN_SEED_PASSWORD` in `.env.local`
+and run `npm run seed:admin` to create `admin@caresync.com`. Run `npm test` for
+registration and password policy tests. Booking and payment processing are not
+implemented.
 
 ## Routes
 
@@ -31,4 +33,4 @@ create `admin@caresync.com`. Booking and payment processing are not implemented.
 - `/ai-assistant` — Assistant interface preview
 - `/about` — About CareSync
 - `/contact` — Contact form preview
-- `/login` and `/register` — Authentication UI previews
+- `/login` and `/register` — Email/password and Google login, registration

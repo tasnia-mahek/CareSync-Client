@@ -1,30 +1,67 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { DemoNotice } from "@/components/shared/DemoNotice";
+import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    toast.info(
-      "Authentication is not connected in this preview. No sign-in was attempted.",
-    );
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    setIsSubmitting(true);
+
+    try {
+      const { data, error } = await authClient.signIn.email({
+        email: formData.get("email"),
+        password: formData.get("password"),
+      });
+
+      if (error) {
+        toast.error(error.message || "Unable to log in. Please try again.");
+        return;
+      }
+
+      const role = data?.user?.role || "patient";
+      toast.success("You're logged in to CareSync.");
+      router.push(`/dashboard/${role}`);
+      router.refresh();
+    } catch {
+      toast.error("Unable to reach CareSync. Check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
-  function showGoogleNotice() {
-    toast.info("Google sign-in is not connected in this preview.");
+  async function handleGoogleSignIn() {
+    setIsSubmitting(true);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: `${window.location.origin}/dashboard/patient`,
+        errorCallbackURL: "/login",
+      });
+
+      if (error) {
+        toast.error(error.message || "Google sign-in could not be started.");
+      }
+    } catch {
+      toast.error("Unable to reach CareSync. Check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <>
-      <DemoNotice>
-        UI preview only. No account is created, accessed, or authenticated.
-      </DemoNotice>
       <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
         <label className="block text-sm font-semibold text-ink">
           Email address
@@ -80,8 +117,12 @@ export function LoginForm() {
             Need help?
           </Link>
         </div>
-        <button className="button-primary w-full" type="submit">
-          Log in
+        <button
+          className="button-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          {isSubmitting ? "Logging in..." : "Log in"}
         </button>
       </form>
       <div className="my-5 flex items-center gap-3 text-xs text-muted">
@@ -90,8 +131,9 @@ export function LoginForm() {
         <span className="h-px flex-1 bg-line" />
       </div>
       <button
-        className="button-secondary w-full"
-        onClick={showGoogleNotice}
+        className="button-secondary w-full disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={isSubmitting}
+        onClick={handleGoogleSignIn}
         type="button"
       >
         <span aria-hidden="true" className="font-extrabold text-plum">
