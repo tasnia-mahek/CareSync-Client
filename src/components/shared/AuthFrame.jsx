@@ -33,7 +33,7 @@ export function AuthFrame({
             </p>
           </div>
           <p className="text-xs leading-5 text-white/60">
-            Sign-in and registration are visual previews only.
+            Sign in securely to continue to your CareSync account.
           </p>
         </aside>
         <div className="p-5 sm:p-8 lg:p-10">

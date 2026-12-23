@@ -11,7 +11,7 @@ Responsive telehealth and specialist booking UI built with Next.js App Router, J
 
 1. Install dependencies with `npm install`.
 2. Copy `.env.example` to `.env.local`.
-3. Set `MONGODB_URI`, `BETTER_AUTH_SECRET` (at least 32 characters), and
+3. Set `MONGODB_URI`, a random `BETTER_AUTH_SECRET` (at least 32 characters), and
    `BETTER_AUTH_URL` in `.env.local`. Google sign-in also requires
    `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 4. Start the development server with `npm run dev`.
@@ -34,3 +34,5 @@ implemented.
 - `/about` — About CareSync
 - `/contact` — Contact form preview
 - `/login` and `/register` — Email/password and Google login, registration
+- `/dashboard/patient`, `/dashboard/operator`, `/dashboard/admin` — Role-protected placeholders
+- `/profile` — Signed-in account details placeholder
