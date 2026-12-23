@@ -11,10 +11,15 @@ Responsive telehealth and specialist booking UI built with Next.js App Router, J
 
 1. Install dependencies with `npm install`.
 2. Copy `.env.example` to `.env.local`.
-3. Start the development server with `npm run dev`.
-4. Open `http://localhost:3000`.
+3. Set `MONGODB_URI`, `BETTER_AUTH_SECRET` (at least 32 characters), and
+   `BETTER_AUTH_URL` in `.env.local`. Google sign-in also requires
+   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. Start the development server with `npm run dev`.
+5. Open `http://localhost:3000`.
 
-The client uses realistic sample content. Sign-in, registration, booking, database access, and payment processing are UI-only or not connected in this foundation.
+Better Auth is available at `/api/auth/*` and stores users and sessions in
+MongoDB. The login and registration screens are connected in a later setup
+step; booking and payment processing are not implemented.
 
 ## Routes
 
