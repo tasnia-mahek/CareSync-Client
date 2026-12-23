@@ -19,7 +19,8 @@ Responsive telehealth and specialist booking UI built with Next.js App Router, J
 
 Better Auth is available at `/api/auth/*` and stores users and sessions in
 MongoDB. The login and registration screens are connected in a later setup
-step; booking and payment processing are not implemented.
+step. Set `ADMIN_SEED_PASSWORD` in `.env.local` and run `npm run seed:admin` to
+create `admin@caresync.com`. Booking and payment processing are not implemented.
 
 ## Routes
 

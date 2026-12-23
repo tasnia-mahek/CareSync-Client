@@ -4,6 +4,11 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
+import {
+  getPasswordError,
+  getRegistrationError,
+  includesRoleUpdate,
+} from "./auth-policy.mjs";
 
 const mongoUri = process.env.MONGODB_URI;
 const authSecret = process.env.BETTER_AUTH_SECRET;
@@ -61,39 +66,33 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (context) => {
       if (context.path === "/sign-up/email") {
-        const password = context.body?.password;
+        const validationError = getRegistrationError({
+          password: context.body?.password,
+          role: context.body?.role ?? context.body?.data?.role,
+        });
 
-        if (
-          typeof password !== "string" ||
-          password.length < 6 ||
-          !/[A-Z]/.test(password) ||
-          !/[a-z]/.test(password)
-        ) {
+        if (validationError) {
           throw new APIError("BAD_REQUEST", {
-            message:
-              "Password must be at least 6 characters and include an uppercase and a lowercase letter.",
+            message: validationError,
           });
         }
+      }
 
-        const requestedRole =
-          context.body?.role ?? context.body?.data?.role;
+      if (
+        context.path === "/reset-password" ||
+        context.path === "/change-password"
+      ) {
+        const passwordError = getPasswordError(context.body?.newPassword);
 
-        if (
-          requestedRole !== undefined &&
-          requestedRole !== "patient" &&
-          requestedRole !== "operator"
-        ) {
-          throw new APIError("BAD_REQUEST", {
-            message: "Registration role must be patient or operator.",
-          });
+        if (passwordError) {
+          throw new APIError("BAD_REQUEST", { message: passwordError });
         }
       }
 
       if (
         context.path === "/update-user" &&
         context.body &&
-        (Object.hasOwn(context.body, "role") ||
-          Object.hasOwn(context.body, "data"))
+        includesRoleUpdate(context.body)
       ) {
         throw new APIError("BAD_REQUEST", {
           message: "Account roles cannot be changed through profile updates.",
