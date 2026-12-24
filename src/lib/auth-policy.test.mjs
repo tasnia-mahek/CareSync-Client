@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   getPasswordError,
   getRegistrationError,
+  getSafeRedirect,
   includesRoleUpdate,
 } from "./auth-policy.mjs";
 
@@ -49,4 +50,11 @@ test("profile updates cannot contain a role change", () => {
   assert.equal(includesRoleUpdate({ name: "Care User", image: "https://example.test/a.png" }), false);
   assert.equal(includesRoleUpdate({ role: "admin" }), true);
   assert.equal(includesRoleUpdate({ data: { role: "admin" } }), true);
+});
+
+test("post-auth redirects must stay on the CareSync origin", () => {
+  assert.equal(getSafeRedirect("/book/doctor-id"), "/book/doctor-id");
+  assert.equal(getSafeRedirect("//example.com"), null);
+  assert.equal(getSafeRedirect("https://example.com"), null);
+  assert.equal(getSafeRedirect("/\\example.com"), null);
 });

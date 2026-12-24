@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { getSafeRedirect } from "@/lib/auth-policy.mjs";
 
 export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,6 +17,9 @@ export function RegisterForm() {
     const formData = new FormData(event.currentTarget);
     const role = formData.get("role");
     const image = formData.get("imageUrl");
+    const redirectTo = getSafeRedirect(
+      new URLSearchParams(window.location.search).get("redirect"),
+    );
     setIsSubmitting(true);
 
     try {
@@ -33,7 +37,9 @@ export function RegisterForm() {
       }
 
       toast.success("Your CareSync account has been created.");
-      router.push(`/dashboard/${role}`);
+      router.push(
+        role === "patient" && redirectTo ? redirectTo : `/dashboard/${role}`,
+      );
       router.refresh();
     } catch {
       toast.error("Unable to reach CareSync. Check your connection and try again.");

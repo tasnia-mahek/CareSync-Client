@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { getSafeRedirect } from "@/lib/auth-policy.mjs";
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,6 +17,9 @@ export function LoginForm() {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const redirectTo = getSafeRedirect(
+      new URLSearchParams(window.location.search).get("redirect"),
+    );
     setIsSubmitting(true);
 
     try {
@@ -31,7 +35,7 @@ export function LoginForm() {
 
       const role = data?.user?.role || "patient";
       toast.success("You're logged in to CareSync.");
-      router.push(`/dashboard/${role}`);
+      router.push(redirectTo || `/dashboard/${role}`);
       router.refresh();
     } catch {
       toast.error("Unable to reach CareSync. Check your connection and try again.");
@@ -42,11 +46,14 @@ export function LoginForm() {
 
   async function handleGoogleSignIn() {
     setIsSubmitting(true);
+    const redirectTo = getSafeRedirect(
+      new URLSearchParams(window.location.search).get("redirect"),
+    );
 
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: `${window.location.origin}/dashboard/patient`,
+        callbackURL: `${window.location.origin}${redirectTo || "/dashboard/patient"}`,
         errorCallbackURL: "/login",
       });
 
