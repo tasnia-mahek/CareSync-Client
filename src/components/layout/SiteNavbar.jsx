@@ -97,7 +97,7 @@ function AccountMenu({ user, closeMenu }) {
             {initials || "U"}
           </span>
         )}
-        <span className="hidden max-w-36 sm:block">
+        <span className="max-w-28 sm:max-w-36">
           <span className="block truncate text-xs font-bold text-ink">
             {user.name}
           </span>
@@ -114,10 +114,6 @@ function AccountMenu({ user, closeMenu }) {
           className="absolute right-0 top-full z-30 mt-2 w-60 rounded-xl border border-line bg-white p-2 shadow-xl"
           role="menu"
         >
-          <div className="border-b border-line px-3 py-2 sm:hidden">
-            <p className="truncate text-sm font-bold text-ink">{user.name}</p>
-            <p className="mt-1 text-xs capitalize text-muted">{role}</p>
-          </div>
           <Link
             className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-ink hover:bg-lilac-soft hover:text-plum"
             href={dashboardHref}

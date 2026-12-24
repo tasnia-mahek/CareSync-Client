@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test src/lib/auth-policy.test.mjs",
-    "seed:admin": "node scripts/seed-admin.mjs"
+    "seed:admin": "node --env-file=.env.local --conditions=react-server scripts/seed-admin.mjs"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.31",
@@ -21,6 +21,7 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "sonner": "^2.0.8"
   },
   "devDependencies": {
