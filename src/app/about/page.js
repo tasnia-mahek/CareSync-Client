@@ -1,11 +1,12 @@
 import {
+  BookOpenCheck,
   ClipboardCheck,
   HeartHandshake,
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
-import { DemoNotice } from "@/components/shared/DemoNotice";
 import { PageIntro } from "@/components/shared/PageIntro";
+import { VerifiedCenters } from "@/components/shared/VerifiedCenters";
 
 const principles = [
   {
@@ -100,12 +101,50 @@ export default function AboutPage() {
         </div>
       </section>
       <section className="site-container pb-14">
-        <DemoNotice>
-          CareSync is a project preview. Clinical advisory services, clinic
-          partnerships, profile verification, and appointment features are not
-          connected or represented as active services here.
-        </DemoNotice>
+        <div className="mb-6 max-w-2xl">
+          <p className="eyebrow mb-2">Clinical advisory team</p>
+          <h2 className="section-heading">Standards before claims</h2>
+          <p className="mt-3 text-sm leading-6 text-muted">
+            CareSync does not currently claim named clinical advisers. The
+            advisory framework is designed around licensed specialist review,
+            patient safety, and responsible digital health practice.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[
+            {
+              title: "Clinical quality",
+              description:
+                "Doctor applications require a department, registration number, and license document before administrator review.",
+              icon: ClipboardCheck,
+            },
+            {
+              title: "Patient safety",
+              description:
+                "The assistant and public pages direct urgent concerns to emergency services and do not present AI as a diagnosis.",
+              icon: HeartHandshake,
+            },
+            {
+              title: "Evidence and standards",
+              description:
+                "Public clinician listings are limited to profiles approved and verified in the platform.",
+              icon: BookOpenCheck,
+            },
+          ].map(({ title, description, icon: Icon }) => (
+            <article
+              className="rounded-xl border border-line bg-white p-5"
+              key={title}
+            >
+              <span className="flex size-11 items-center justify-center rounded-xl bg-lilac text-plum">
+                <Icon aria-hidden="true" size={21} />
+              </span>
+              <h3 className="mt-4 font-bold text-ink">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted">{description}</p>
+            </article>
+          ))}
+        </div>
       </section>
+      <VerifiedCenters />
     </>
   );
 }

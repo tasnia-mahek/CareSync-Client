@@ -40,6 +40,7 @@ function AuthLinks({ closeMenu }) {
 function AccountMenu({ user, closeMenu }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [failedImage, setFailedImage] = useState(null);
   const router = useRouter();
   const role = user.role || "patient";
   const dashboardHref = `/dashboard/${role}`;
@@ -83,17 +84,18 @@ function AccountMenu({ user, closeMenu }) {
         onClick={() => setIsOpen((open) => !open)}
         type="button"
       >
-        {user.image ? (
+        {user.image && failedImage !== user.image ? (
           <Image
             alt=""
             className="size-9 rounded-full object-cover"
             height={36}
+            onError={() => setFailedImage(user.image)}
             src={user.image}
             unoptimized
             width={36}
           />
         ) : (
-          <span className="flex size-9 items-center justify-center rounded-full bg-lilac text-sm font-bold text-plum">
+          <span className="flex size-9 items-center justify-center rounded-full bg-plum text-sm font-bold text-white">
             {initials || "U"}
           </span>
         )}

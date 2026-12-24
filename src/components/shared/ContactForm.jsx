@@ -1,13 +1,31 @@
 "use client";
 
+import { useState } from "react";
 import { toast } from "sonner";
+import { requestPublicApi } from "@/lib/server-api";
 
 export function ContactForm() {
-  function handleSubmit(event) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [ticketReference, setTicketReference] = useState("");
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    toast.info(
-      "The contact service is not connected in this preview. Your message was not sent.",
-    );
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    setIsSubmitting(true);
+    try {
+      const result = await requestPublicApi("/contact/tickets", {
+        method: "POST",
+        body: JSON.stringify(Object.fromEntries(formData.entries())),
+      });
+      setTicketReference(result.ticketReference);
+      form.reset();
+      toast.success(`Support request saved · ${result.ticketReference}`);
+    } catch (error) {
+      toast.error(error.message || "Unable to submit your support request.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -56,11 +74,21 @@ export function ContactForm() {
           rows={5}
         />
       </label>
-      <button className="button-primary w-full sm:w-auto" type="submit">
-        Preview message
+      <button
+        className="button-primary w-full disabled:opacity-60 sm:w-auto"
+        disabled={isSubmitting}
+        type="submit"
+      >
+        {isSubmitting ? "Submitting..." : "Submit support request"}
       </button>
+      {ticketReference && (
+        <p className="rounded-lg bg-lilac-soft p-3 text-sm text-ink" role="status">
+          Your request is saved. Reference: <strong>{ticketReference}</strong>
+        </p>
+      )}
       <p className="text-xs leading-5 text-muted">
-        This demo form does not transmit or store your message.
+        Do not include urgent symptoms or sensitive medical details. Support
+        requests are stored for follow-up; no email response is configured.
       </p>
     </form>
   );

@@ -3,7 +3,7 @@ import { LoginForm } from "@/components/shared/LoginForm";
 
 export const metadata = {
   title: "Log in",
-  description: "CareSync login interface preview.",
+  description: "Sign in to your CareSync account.",
 };
 
 export default function LoginPage() {

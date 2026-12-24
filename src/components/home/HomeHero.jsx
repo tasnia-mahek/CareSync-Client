@@ -1,16 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@heroui/react";
 import { ArrowRight, CalendarCheck2, Search, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { requestPublicApi } from "@/lib/server-api";
 
 export function HomeHero() {
   const [specialty, setSpecialty] = useState("");
   const [city, setCity] = useState("");
+  const [spotlight, setSpotlight] = useState({ doctor: null, slots: [] });
   const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+    requestPublicApi("/doctors/featured?limit=1")
+      .then(async (result) => {
+        const doctor = result.doctors[0];
+        if (!doctor) {
+          if (active) setSpotlight({ doctor: null, slots: [] });
+          return;
+        }
+        const slotResult = await requestPublicApi(
+          `/doctors/${encodeURIComponent(doctor.id)}/slots`,
+        );
+        if (active) {
+          setSpotlight({ doctor, slots: slotResult.slots.slice(0, 3) });
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          toast.error(error.message || "Unable to load featured specialist.");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function searchDoctors(event) {
     event.preventDefault();
@@ -117,41 +145,78 @@ export function HomeHero() {
           initial={{ opacity: 0, x: 18 }}
           transition={{ delay: 0.12, duration: 0.55, ease: "easeOut" }}
         >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-muted">Next available</p>
-              <p className="mt-1 text-xs text-plum">Cardiology · video visit today</p>
-            </div>
-            <span className="rounded-full bg-[#eef6ee] px-2.5 py-1 text-[0.7rem] font-bold text-[#3d714b]">
-              Verified
-            </span>
-          </div>
-          <h2 className="mt-3 text-[1.55rem] font-bold tracking-[-0.05em]">
-            Dr. Nadia Rahman
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            MBBS, FCPS (Cardiology) · 12 years experience
-          </p>
-          <div className="mt-5 grid grid-cols-3 gap-2">
-            {["10:00 AM", "11:30 AM", "4:15 PM"].map((time) => (
-              <span
-                className="flex min-h-11 items-center justify-center rounded-lg bg-lilac px-2 text-xs font-bold text-ink sm:text-sm"
-                key={time}
+          {spotlight.doctor ? (
+            <>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-muted">
+                    Verified specialist
+                  </p>
+                  <p className="mt-1 text-xs text-plum">
+                    {spotlight.doctor.department} · {spotlight.doctor.location}
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#eef6ee] px-2.5 py-1 text-[0.7rem] font-bold text-[#3d714b]">
+                  Verified
+                </span>
+              </div>
+              <h2 className="mt-3 text-[1.55rem] font-bold tracking-[-0.05em]">
+                {spotlight.doctor.operatorName}
+              </h2>
+              <p className="mt-1 line-clamp-2 text-sm text-muted">
+                {spotlight.doctor.experience
+                  ? `${spotlight.doctor.experience} years of experience`
+                  : spotlight.doctor.bio || "Profile verified by CareSync"}
+              </p>
+              {spotlight.slots.length ? (
+                <div className="mt-5 grid grid-cols-3 gap-2">
+                  {spotlight.slots.map((slot) => (
+                    <span
+                      className="flex min-h-11 items-center justify-center rounded-lg bg-lilac px-2 text-xs font-bold text-ink sm:text-sm"
+                      key={slot.id}
+                    >
+                      {slot.date} · {slot.startTime}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-5 rounded-lg bg-lilac-soft p-3 text-xs text-muted">
+                  No upcoming times are currently listed.
+                </p>
+              )}
+              <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+                <p className="text-sm font-semibold text-muted">
+                  Consultation from ৳{Number(spotlight.doctor.fee).toLocaleString()}
+                </p>
+                <button
+                  className="inline-flex items-center gap-1 text-sm font-bold text-plum hover:text-ink"
+                  onClick={() => router.push("/doctors")}
+                  type="button"
+                >
+                  View profile <ArrowRight aria-hidden="true" size={16} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex min-h-64 flex-col justify-center">
+              <p className="text-sm font-semibold text-plum">
+                Verified specialist directory
+              </p>
+              <h2 className="mt-3 text-[1.55rem] font-bold tracking-[-0.05em]">
+                Find care that fits your day
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Explore verified profiles and available appointments.
+              </p>
+              <button
+                className="mt-6 inline-flex items-center gap-1 self-start text-sm font-bold text-plum hover:text-ink"
+                onClick={() => router.push("/doctors")}
+                type="button"
               >
-                {time}
-              </span>
-            ))}
-          </div>
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
-            <p className="text-sm font-semibold text-muted">Visit from ৳1,200</p>
-            <button
-              className="inline-flex items-center gap-1 text-sm font-bold text-plum hover:text-ink"
-              onClick={() => router.push("/doctors")}
-              type="button"
-            >
-              View doctors <ArrowRight aria-hidden="true" size={16} />
-            </button>
-          </div>
+                Browse doctors <ArrowRight aria-hidden="true" size={16} />
+              </button>
+            </div>
+          )}
         </motion.aside>
       </div>
     </section>

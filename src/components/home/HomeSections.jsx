@@ -11,9 +11,11 @@ import {
   Stethoscope,
   Video,
 } from "lucide-react";
-import { doctors } from "@/data/doctors";
 import { departments } from "@/data/departments";
-import { DoctorCard } from "@/components/doctors/DoctorCard";
+import {
+  FeaturedDoctorGrid,
+  HomeMetricsAndTestimonials,
+} from "@/components/home/HomeLiveContent";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 
 const steps = [
@@ -110,11 +112,7 @@ export function HomeSections() {
             </Link>
           }
         />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {doctors.slice(0, 4).map((doctor) => (
-            <DoctorCard doctor={doctor} key={doctor.id} />
-          ))}
-        </div>
+        <FeaturedDoctorGrid />
       </section>
 
       <section className="bg-[linear-gradient(160deg,#3b1842,#220f29)] text-white">
@@ -144,43 +142,7 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="site-container section-space grid gap-4 lg:grid-cols-[0.85fr_1.5fr]">
-        <div className="rounded-xl bg-[linear-gradient(135deg,#f8e3b5,#e8b85c)] p-7 sm:p-8">
-          <p className="eyebrow !text-ink">Care that makes a difference</p>
-          <div className="mt-5">
-            <p className="text-4xl font-extrabold tracking-[-0.06em] sm:text-[3.25rem]">
-              10,000+
-            </p>
-            <p className="mt-1 text-sm font-semibold text-ink/75">
-              consultations supported
-            </p>
-          </div>
-          <div className="mt-6 border-t border-ink/15 pt-5">
-            <p className="text-4xl font-extrabold tracking-[-0.06em] sm:text-[3.25rem]">
-              98.4%
-            </p>
-            <p className="mt-1 text-sm font-semibold text-ink/75">
-              patient satisfaction
-            </p>
-          </div>
-        </div>
-        <figure className="flex flex-col justify-center rounded-xl bg-lilac-soft p-7 sm:p-10">
-          <div aria-label="5 out of 5 stars" className="flex gap-1 text-gold">
-            {Array.from({ length: 5 }, (_, index) => (
-              <span aria-hidden="true" key={index}>
-                ★
-              </span>
-            ))}
-          </div>
-          <blockquote className="mt-4 text-xl font-semibold leading-relaxed tracking-[-0.03em] text-ink sm:text-2xl">
-            “I booked a cardiologist in a few minutes and got my prescription
-            the same day.”
-          </blockquote>
-          <figcaption className="mt-5 text-sm font-semibold text-muted">
-            Farhana A. <span className="font-normal">· patient in Dhaka · sample review</span>
-          </figcaption>
-        </figure>
-      </section>
+      <HomeMetricsAndTestimonials />
     </>
   );
 }

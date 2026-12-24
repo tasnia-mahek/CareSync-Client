@@ -13,19 +13,19 @@ const steps = [
   {
     title: "Find a doctor",
     description:
-      "Browse sample specialist profiles by department or city and compare experience, ratings, and consultation fees.",
+      "Browse verified specialist profiles by department or city and compare experience, ratings, and consultation fees.",
     icon: Stethoscope,
   },
   {
     title: "Pick a time",
     description:
-      "Review the example availability shown on a profile and choose online or in-person care that suits your day.",
+      "Review live availability shown on a profile and choose online or in-person care that suits your day.",
     icon: CalendarDays,
   },
   {
     title: "Review your visit",
     description:
-      "Check the appointment details and consultation fee before continuing. Booking and payment are not connected in this preview.",
+      "Review your appointment details and consultation fee, then complete checkout through SSLCommerz Sandbox.",
     icon: ClipboardList,
   },
   {
@@ -81,8 +81,8 @@ export default function HowItWorksPage() {
               Find a specialist who fits your needs
             </h2>
             <p className="mt-3 text-sm leading-6 text-[#dccbdc]">
-              This preview uses sample profiles and does not place or confirm
-              appointments.
+              Browse verified specialists and request an appointment through
+              the CareSync booking flow.
             </p>
           </div>
           <Link className="button-gold shrink-0" href="/doctors">

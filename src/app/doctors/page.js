@@ -5,7 +5,7 @@ import { PageIntro } from "@/components/shared/PageIntro";
 export const metadata = {
   title: "Find Specialists",
   description:
-    "Explore sample CareSync specialist profiles by department, city, and consultation fee.",
+    "Search verified CareSync specialists by department, location, and consultation fee.",
 };
 
 export default function DoctorsPage() {

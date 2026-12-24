@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
-import { doctors } from "@/data/doctors";
 import { departments } from "@/data/departments";
-import { DoctorCard } from "@/components/doctors/DoctorCard";
-import { DemoNotice } from "@/components/shared/DemoNotice";
+import { DepartmentSpecialists } from "@/components/doctors/DepartmentDirectory";
 
 export function generateStaticParams() {
   return departments.map((department) => ({ slug: department.slug }));
@@ -25,10 +23,6 @@ export default async function DepartmentDetailPage({ params }) {
 
   if (!department) notFound();
 
-  const specialists = doctors.filter(
-    (doctor) => doctor.specialty === department.name,
-  );
-
   return (
     <>
       <section className="bg-lilac-soft">
@@ -47,28 +41,23 @@ export default async function DepartmentDetailPage({ params }) {
             </h1>
             <p className="mt-4 text-base leading-7 text-muted">
               Explore specialist profiles in {department.name.toLowerCase()}.
-              Review sample availability and choose a clinician to learn more
-              about booking.
+              Review verified profiles and currently available consultation
+              options.
             </p>
             <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-muted">
               <ShieldCheck aria-hidden="true" className="text-plum" size={15} />
-              Sample directory · {department.description}
+              Verified directory · {department.description}
             </span>
           </div>
         </div>
       </section>
 
       <section className="site-container section-space">
-        <DemoNotice>
-          Specialist profiles and appointment information on this page are
-          sample data. Booking is not connected.
-        </DemoNotice>
         <div className="mb-5 mt-7 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="eyebrow mb-2">Available in the directory</p>
             <h2 className="section-heading">
-              {specialists.length} specialist
-              {specialists.length === 1 ? "" : "s"}
+              Specialists in {department.name}
             </h2>
           </div>
           <Link
@@ -78,17 +67,7 @@ export default async function DepartmentDetailPage({ params }) {
             Browse all specialists <ArrowRight aria-hidden="true" size={16} />
           </Link>
         </div>
-        {specialists.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {specialists.map((doctor) => (
-              <DoctorCard doctor={doctor} key={doctor.id} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-line bg-lilac-soft p-6 text-sm text-muted">
-            No sample specialist profiles are listed for this department yet.
-          </p>
-        )}
+        <DepartmentSpecialists department={department.name} />
       </section>
     </>
   );

@@ -3,7 +3,7 @@ import { RegisterForm } from "@/components/shared/RegisterForm";
 
 export const metadata = {
   title: "Create an account",
-  description: "CareSync registration interface preview.",
+  description: "Create your CareSync patient or operator account.",
 };
 
 export default function RegisterPage() {

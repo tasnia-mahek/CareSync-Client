@@ -50,12 +50,20 @@ export async function requestServerApi(path, options = {}) {
   return result;
 }
 
-export async function requestPublicApi(path) {
+export async function requestPublicApi(path, options = {}) {
   if (!apiBaseUrl) {
     throw new Error("NEXT_PUBLIC_API_URL must be configured.");
   }
 
-  const response = await fetch(`${apiBaseUrl}${path}`, { cache: "no-store" });
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    ...options,
+    headers,
+    cache: "no-store",
+  });
   let result;
   try {
     result = await response.json();
