@@ -34,8 +34,15 @@ function appointmentDate(appointment) {
   return appointment.startAt || appointment.date;
 }
 
-function AppointmentCard({ appointment, onCancel, cancellingId }) {
+function AppointmentCard({
+  appointment,
+  onCancel,
+  onPay,
+  cancellingId,
+  payingId,
+}) {
   const status = String(appointment.status || "pending").toLowerCase();
+  const paymentStatus = String(appointment.paymentStatus || "unpaid").toLowerCase();
   return (
     <article className="rounded-2xl border border-line bg-white p-5 shadow-[0_10px_30px_rgba(42,20,48,0.05)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -64,16 +71,32 @@ function AppointmentCard({ appointment, onCancel, cancellingId }) {
         {appointment.mode && <span>{appointment.mode}</span>}
         {appointment.clinic && <span>{appointment.clinic}</span>}
       </div>
-      {status === "pending" && (
-        <div className="mt-4 border-t border-line pt-4 text-right">
+      {status === "pending" && paymentStatus !== "paid" && (
+        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
           <button
-            className="button-secondary !min-h-10 !px-4 !text-sm disabled:opacity-60"
-            disabled={cancellingId === appointment.id}
-            onClick={() => onCancel(appointment)}
+            className="button-primary !min-h-10 !px-4 !text-sm disabled:opacity-60"
+            disabled={payingId === appointment.id || paymentStatus === "pending"}
+            onClick={() => onPay(appointment)}
             type="button"
           >
-            {cancellingId === appointment.id ? "Cancelling..." : "Cancel appointment"}
+            {paymentStatus === "pending"
+              ? "Payment processing"
+              : payingId === appointment.id
+                ? "Opening payment..."
+                : "Pay now"}
           </button>
+          {paymentStatus !== "pending" && (
+            <button
+              className="button-secondary !min-h-10 !px-4 !text-sm disabled:opacity-60"
+              disabled={cancellingId === appointment.id || payingId === appointment.id}
+              onClick={() => onCancel(appointment)}
+              type="button"
+            >
+              {cancellingId === appointment.id
+                ? "Cancelling..."
+                : "Cancel appointment"}
+            </button>
+          )}
         </div>
       )}
     </article>
@@ -92,6 +115,7 @@ export function PatientDashboard() {
   const [dashboard, setDashboard] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState(null);
+  const [payingId, setPayingId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -141,6 +165,20 @@ export function PatientDashboard() {
       toast.error(error.message || "Unable to cancel appointment.");
     } finally {
       setCancellingId(null);
+    }
+  }
+
+  async function payForAppointment(appointment) {
+    setPayingId(appointment.id);
+    try {
+      const result = await requestServerApi("/payments/sslcommerz/session", {
+        method: "POST",
+        body: JSON.stringify({ appointmentId: appointment.id }),
+      });
+      window.location.assign(result.gatewayUrl);
+    } catch (error) {
+      toast.error(error.message || "Unable to start payment.");
+      setPayingId(null);
     }
   }
 
@@ -194,6 +232,8 @@ export function PatientDashboard() {
                         cancellingId={cancellingId}
                         key={appointment.id}
                         onCancel={cancelAppointment}
+                        onPay={payForAppointment}
+                        payingId={payingId}
                       />
                     ))}
                   </div>
@@ -213,6 +253,8 @@ export function PatientDashboard() {
                         cancellingId={cancellingId}
                         key={appointment.id}
                         onCancel={cancelAppointment}
+                        onPay={payForAppointment}
+                        payingId={payingId}
                       />
                     ))}
                   </div>
@@ -247,8 +289,14 @@ export function PatientDashboard() {
                     <p className="mt-1 text-xs text-muted">
                       {payment.transactionId || payment.id} · {formatDate(payment.createdAt)}
                     </p>
+                    {payment.bookingReference && (
+                      <p className="mt-1 text-xs text-muted">
+                        Booking {payment.bookingReference}
+                      </p>
+                    )}
                     <p className="mt-1 text-sm capitalize text-muted">
                       {payment.status || "Status unavailable"}
+                      {payment.result ? ` · ${payment.result.replaceAll("_", " ")}` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
@@ -256,20 +304,22 @@ export function PatientDashboard() {
                       {payment.currency || "BDT"}{" "}
                       {Number(payment.amount || 0).toLocaleString()}
                     </p>
-                    <button
-                      aria-label="Download receipt"
-                      className="button-secondary inline-flex !min-h-10 items-center gap-2 !px-3 !text-sm"
-                      onClick={() =>
-                        download(
-                          `/patient/payments/${encodeURIComponent(payment.id)}/receipt`,
-                          `caresync-receipt-${payment.id}.txt`,
-                        )
-                      }
-                      type="button"
-                    >
-                      <FileDown aria-hidden="true" size={16} />
-                      Receipt
-                    </button>
+                    {payment.status === "paid" && (
+                      <button
+                        aria-label="Download receipt"
+                        className="button-secondary inline-flex !min-h-10 items-center gap-2 !px-3 !text-sm"
+                        onClick={() =>
+                          download(
+                            `/patient/payments/${encodeURIComponent(payment.id)}/receipt`,
+                            `caresync-receipt-${payment.id}.txt`,
+                          )
+                        }
+                        type="button"
+                      >
+                        <FileDown aria-hidden="true" size={16} />
+                        Receipt
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}

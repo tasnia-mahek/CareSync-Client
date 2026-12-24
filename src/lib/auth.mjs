@@ -74,6 +74,24 @@ export const auth = betterAuth({
         defaultValue: "",
         input: true,
       },
+      address: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
+      city: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
+      postcode: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
     },
   },
   hooks: {

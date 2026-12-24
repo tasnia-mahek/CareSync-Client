@@ -59,11 +59,18 @@ export function BookingForm({ doctorId }) {
         method: "POST",
         body: JSON.stringify({ slotId, symptoms }),
       });
-      toast.success(
-        `Appointment requested · ${result.appointment.bookingReference}`,
-      );
-      router.push("/dashboard/patient");
-      router.refresh();
+      try {
+        const payment = await requestServerApi("/payments/sslcommerz/session", {
+          method: "POST",
+          body: JSON.stringify({ appointmentId: result.appointment.id }),
+        });
+        window.location.assign(payment.gatewayUrl);
+      } catch (error) {
+        toast.error(
+          `Booking ${result.appointment.bookingReference} was saved, but payment could not start: ${error.message}`,
+        );
+        router.push("/dashboard/patient");
+      }
     } catch (error) {
       toast.error(error.message || "Unable to request this appointment.");
     } finally {

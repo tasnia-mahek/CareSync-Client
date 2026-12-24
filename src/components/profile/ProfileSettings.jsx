@@ -7,7 +7,15 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { requestServerApi, uploadServerImage } from "@/lib/server-api";
 
-const initialForm = { name: "", phone: "", bio: "", image: "" };
+const initialForm = {
+  name: "",
+  phone: "",
+  bio: "",
+  image: "",
+  address: "",
+  city: "",
+  postcode: "",
+};
 
 export function ProfileSettings({ currentUser }) {
   const [form, setForm] = useState(initialForm);
@@ -26,6 +34,9 @@ export function ProfileSettings({ currentUser }) {
           phone: profile.phone || "",
           bio: profile.bio || "",
           image: profile.image || "",
+          address: profile.address || "",
+          city: profile.city || "",
+          postcode: profile.postcode || "",
         });
       })
       .catch((error) => {
@@ -80,6 +91,9 @@ export function ProfileSettings({ currentUser }) {
         phone: form.phone.trim(),
         bio: form.bio.trim(),
         image: form.image.trim(),
+        address: form.address.trim(),
+        city: form.city.trim(),
+        postcode: form.postcode.trim(),
       });
       if (error) {
         toast.error(error.message || "Unable to save your profile.");
@@ -188,6 +202,40 @@ export function ProfileSettings({ currentUser }) {
                 className="field-control mt-2 bg-lilac-soft capitalize"
                 readOnly
                 value={currentUser.role}
+              />
+            </label>
+            <label className="block text-sm font-semibold text-ink sm:col-span-2">
+              Billing address
+              <input
+                autoComplete="street-address"
+                className="field-control mt-2"
+                maxLength={50}
+                name="address"
+                onChange={changeField}
+                placeholder="Street address"
+                value={form.address}
+              />
+            </label>
+            <label className="block text-sm font-semibold text-ink">
+              City
+              <input
+                autoComplete="address-level2"
+                className="field-control mt-2"
+                maxLength={50}
+                name="city"
+                onChange={changeField}
+                value={form.city}
+              />
+            </label>
+            <label className="block text-sm font-semibold text-ink">
+              Postal code
+              <input
+                autoComplete="postal-code"
+                className="field-control mt-2"
+                maxLength={30}
+                name="postcode"
+                onChange={changeField}
+                value={form.postcode}
               />
             </label>
             <label className="block text-sm font-semibold text-ink sm:col-span-2">

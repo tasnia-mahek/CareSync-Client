@@ -59,6 +59,28 @@ export function getProfileUpdateError(body) {
   }
 
   if (
+    body.address !== undefined &&
+    (typeof body.address !== "string" || body.address.length > 50)
+  ) {
+    return "Address must be 50 characters or fewer.";
+  }
+
+  if (
+    body.city !== undefined &&
+    (typeof body.city !== "string" || body.city.length > 50)
+  ) {
+    return "City must be 50 characters or fewer.";
+  }
+
+  if (
+    body.postcode !== undefined &&
+    (typeof body.postcode !== "string" ||
+      (body.postcode && !/^[A-Za-z0-9 -]{2,30}$/.test(body.postcode.trim())))
+  ) {
+    return "Postal code must be 2 to 30 letters or numbers.";
+  }
+
+  if (
     body.phone !== undefined &&
     (typeof body.phone !== "string" ||
       !/^[+()\d\s.-]{7,25}$/.test(body.phone.trim()))

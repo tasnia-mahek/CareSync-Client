@@ -239,7 +239,7 @@ export function AdminDashboard() {
                 <thead className="bg-lilac/30 text-xs uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-4 py-3 font-bold">Provider / transaction</th>
-                    <th className="px-4 py-3 font-bold">Appointment</th>
+                    <th className="px-4 py-3 font-bold">Booking reference</th>
                     <th className="px-4 py-3 font-bold">Amount</th>
                     <th className="px-4 py-3 font-bold">Status</th>
                     <th className="px-4 py-3 font-bold">Created</th>
@@ -257,7 +257,10 @@ export function AdminDashboard() {
                         </p>
                       </td>
                       <td className="px-4 py-3 text-ink">
-                        {payment.appointmentId || "—"}
+                        <p>{payment.bookingReference || "—"}</p>
+                        <p className="mt-1 text-xs text-muted">
+                          {payment.appointmentId || ""}
+                        </p>
                       </td>
                       <td className="px-4 py-3 text-ink">
                         {payment.currency || "BDT"}{" "}
@@ -265,6 +268,11 @@ export function AdminDashboard() {
                       </td>
                       <td className="px-4 py-3 capitalize text-ink">
                         {payment.status || "unknown"}
+                        {payment.result && (
+                          <p className="mt-1 text-xs capitalize text-muted">
+                            {payment.result.replaceAll("_", " ")}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-muted">
                         {payment.createdAt

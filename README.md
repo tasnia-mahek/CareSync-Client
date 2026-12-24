@@ -21,14 +21,18 @@ Better Auth is available at `/api/auth/*` and stores users and sessions in
 MongoDB. Login and registration use Better Auth; Google sign-in is enabled when
 its OAuth credentials are configured. Set `ADMIN_SEED_PASSWORD` in `.env.local`
 and run `npm run seed:admin` to create `admin@caresync.com`. Run `npm test` for
-registration and password policy tests. Booking and payment processing are not
-implemented.
+registration and password policy tests. Booking uses live MongoDB doctor slots;
+checkout redirects to SSLCommerz Sandbox. Configure `SSLCZ_STORE_ID`,
+`SSLCZ_STORE_PASSWORD`, and a publicly reachable `SERVER_PUBLIC_URL` in
+`server/.env` to test checkout. Sandbox callbacks cannot reach `localhost`;
+use a public HTTPS deployment or tunnel.
 
 ## Routes
 
 - `/` — Home
 - `/doctors` — Search verified MongoDB profiles by department, location, fee, and rating
 - `/book/[doctorId]` — Select an available slot and request an appointment
+- `/payment/success`, `/payment/fail`, `/payment/cancel` — Validated checkout results
 - `/departments` — Departments and specialties
 - `/how-it-works` — Booking workflow
 - `/ai-assistant` — Assistant interface preview
