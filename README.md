@@ -27,7 +27,7 @@ implemented.
 ## Routes
 
 - `/` — Home
-- `/doctors` — Specialist directory
+- `/doctors` — Search verified MongoDB profiles by department, location, fee, and rating
 - `/departments` — Departments and specialties
 - `/how-it-works` — Booking workflow
 - `/ai-assistant` — Assistant interface preview

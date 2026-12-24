@@ -50,6 +50,24 @@ export async function requestServerApi(path, options = {}) {
   return result;
 }
 
+export async function requestPublicApi(path) {
+  if (!apiBaseUrl) {
+    throw new Error("NEXT_PUBLIC_API_URL must be configured.");
+  }
+
+  const response = await fetch(`${apiBaseUrl}${path}`, { cache: "no-store" });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("CareSync received an invalid response from the server.");
+  }
+  if (!response.ok) {
+    throw new Error(result?.error || "The request could not be completed.");
+  }
+  return result;
+}
+
 export async function downloadServerApi(path, filename) {
   const token = await getAccessToken();
 
