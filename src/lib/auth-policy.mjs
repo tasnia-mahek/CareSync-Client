@@ -11,14 +11,69 @@ export function getPasswordError(password) {
   return null;
 }
 
-export function getRegistrationError({ password, role }) {
+function isWebUrl(value) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && !!url.hostname;
+  } catch {
+    return false;
+  }
+}
+
+export function getRegistrationError({ password, role, name, image }) {
   const passwordError = getPasswordError(password);
   if (passwordError) {
     return passwordError;
   }
 
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+    return "Name must be between 1 and 100 characters.";
+  }
+
   if (role !== undefined && role !== "patient" && role !== "operator") {
     return "Registration role must be patient or operator.";
+  }
+
+  if (image !== undefined && image !== null && image !== "") {
+    if (typeof image !== "string" || image.length > 2048 || !isWebUrl(image)) {
+      return "Profile image must be a valid HTTP or HTTPS URL.";
+    }
+  }
+
+  return null;
+}
+
+export function getProfileUpdateError(body) {
+  if (body.name !== undefined) {
+    if (
+      typeof body.name !== "string" ||
+      !body.name.trim() ||
+      body.name.trim().length > 100
+    ) {
+      return "Name must be between 1 and 100 characters.";
+    }
+  }
+
+  if (body.bio !== undefined && (typeof body.bio !== "string" || body.bio.length > 2000)) {
+    return "Bio must be 2,000 characters or fewer.";
+  }
+
+  if (
+    body.phone !== undefined &&
+    (typeof body.phone !== "string" ||
+      !/^[+()\d\s.-]{7,25}$/.test(body.phone.trim()))
+  ) {
+    return "Phone must be a valid contact number.";
+  }
+
+  if (body.image !== undefined && body.image !== null && body.image !== "") {
+    if (
+      typeof body.image !== "string" ||
+      body.image.length > 2048 ||
+      !isWebUrl(body.image)
+    ) {
+      return "Profile image must be a valid HTTP or HTTPS URL.";
+    }
   }
 
   return null;

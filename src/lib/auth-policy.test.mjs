@@ -7,10 +7,17 @@ import {
 } from "./auth-policy.mjs";
 
 test("registration requires a mixed-case password of at least six characters", () => {
-  assert.notEqual(getRegistrationError({ password: "short", role: "patient" }), null);
-  assert.notEqual(getRegistrationError({ password: "lowercase1", role: "patient" }), null);
-  assert.notEqual(getRegistrationError({ password: "UPPERCASE1", role: "patient" }), null);
-  assert.equal(getRegistrationError({ password: "Secure1", role: "patient" }), null);
+  const fields = { name: "Care User", role: "patient" };
+  assert.notEqual(getRegistrationError({ ...fields, password: "short" }), null);
+  assert.notEqual(
+    getRegistrationError({ ...fields, password: "lowercase1" }),
+    null,
+  );
+  assert.notEqual(
+    getRegistrationError({ ...fields, password: "UPPERCASE1" }),
+    null,
+  );
+  assert.equal(getRegistrationError({ ...fields, password: "Secure1" }), null);
 });
 
 test("password changes and resets can reuse the same password policy", () => {
@@ -20,9 +27,22 @@ test("password changes and resets can reuse the same password policy", () => {
 });
 
 test("registration allows only patient or operator roles", () => {
-  assert.equal(getRegistrationError({ password: "Secure1" }), null);
-  assert.equal(getRegistrationError({ password: "Secure1", role: "operator" }), null);
-  assert.notEqual(getRegistrationError({ password: "Secure1", role: "admin" }), null);
+  const fields = { name: "Care User", password: "Secure1" };
+  assert.equal(getRegistrationError(fields), null);
+  assert.equal(getRegistrationError({ ...fields, role: "operator" }), null);
+  assert.notEqual(getRegistrationError({ ...fields, role: "admin" }), null);
+});
+
+test("registration requires a name and validates optional image URLs", () => {
+  assert.notEqual(getRegistrationError({ name: "", password: "Secure1" }), null);
+  assert.notEqual(
+    getRegistrationError({
+      name: "Care User",
+      password: "Secure1",
+      image: "javascript:alert(1)",
+    }),
+    null,
+  );
 });
 
 test("profile updates cannot contain a role change", () => {

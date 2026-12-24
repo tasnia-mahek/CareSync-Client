@@ -6,6 +6,7 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import {
   getPasswordError,
+  getProfileUpdateError,
   getRegistrationError,
   includesRoleUpdate,
 } from "./auth-policy.mjs";
@@ -61,6 +62,18 @@ export const auth = betterAuth({
         defaultValue: "patient",
         input: true,
       },
+      bio: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
+      phone: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: true,
+      },
     },
   },
   hooks: {
@@ -69,12 +82,21 @@ export const auth = betterAuth({
         const validationError = getRegistrationError({
           password: context.body?.password,
           role: context.body?.role ?? context.body?.data?.role,
+          name: context.body?.name,
+          image: context.body?.image,
         });
 
         if (validationError) {
           throw new APIError("BAD_REQUEST", {
             message: validationError,
           });
+        }
+
+        if (context.path === "/update-user" && context.body) {
+          const profileError = getProfileUpdateError(context.body);
+          if (profileError) {
+            throw new APIError("BAD_REQUEST", { message: profileError });
+          }
         }
       }
 

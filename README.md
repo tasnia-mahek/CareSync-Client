@@ -37,4 +37,7 @@ implemented.
 - `/dashboard/patient` — Appointments, payment receipts, prescriptions, and consultation notes
 - `/dashboard/operator` — Doctor profile, slots, patient queue, consultation documents, and analytics
 - `/dashboard/admin` — Doctor verification, role management, platform analytics, and payment audit
-- `/profile` — Signed-in account details placeholder
+- `/profile` — Edit your name, phone, bio, and avatar
+
+Avatar uploads are proxied through Express; configure `IMGBB_API_KEY` in
+`server/.env`. This keeps the ImgBB credential out of browser code.
