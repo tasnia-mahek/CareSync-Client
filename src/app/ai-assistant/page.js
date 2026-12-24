@@ -5,26 +5,26 @@ import { PageIntro } from "@/components/shared/PageIntro";
 export const metadata = {
   title: "AI Health Assistant",
   description:
-    "Preview the CareSync assistant interface and learn about its safety boundaries.",
+    "Get general health navigation and specialist department suggestions from the CareSync assistant.",
 };
 
 const capabilities = [
   {
     title: "Explore specialties",
     description:
-      "Learn what the departments in the CareSync directory cover.",
+      "Receive a general care-navigation suggestion and relevant CareSync department.",
     icon: Sparkles,
   },
   {
     title: "Find your way around",
     description:
-      "Get help navigating specialist profiles and the sample booking flow.",
+      "See approved and verified specialists matched to a recommended department.",
     icon: Bot,
   },
   {
     title: "Know its limits",
     description:
-      "The assistant does not diagnose, assess symptoms, or replace a clinician.",
+      "The assistant does not diagnose or prescribe and directs emergencies to emergency services.",
     icon: ShieldCheck,
   },
 ];
@@ -33,7 +33,7 @@ export default function AiAssistantPage() {
   return (
     <>
       <PageIntro
-        description="A friendly interface concept for exploring CareSync. The AI service is not connected, and this preview does not provide health guidance."
+        description="Share a brief, non-identifying health question for general specialist navigation. The assistant is not a diagnosis or medical service."
         eyebrow="CareSync AI"
         title="A thoughtful starting point for your care journey"
       />

@@ -1,22 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowUp, HeartPulse, ShieldAlert, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { requestPublicApi } from "@/lib/server-api";
 
 const suggestedQuestions = [
-  "How can I find a specialist?",
-  "What should I prepare for a consultation?",
+  "Which specialist should I see for recurring headaches?",
+  "What kind of doctor helps with seasonal allergies?",
 ];
 
 export function AssistantPreview() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function submitQuestion(event) {
+  async function submitQuestion(event) {
     event.preventDefault();
     const text = question.trim();
 
-    if (!text) return;
+    if (!text || isSubmitting) return;
 
     setMessages((current) => [
       ...current,
@@ -25,13 +29,30 @@ export function AssistantPreview() {
         role: "user",
         text,
       },
-      {
-        id: `${Date.now()}-notice`,
-        role: "assistant",
-        text: "The AI service is not connected in this preview, so I can’t assess symptoms or provide guidance. Please speak with a licensed healthcare professional for personal advice.",
-      },
     ]);
     setQuestion("");
+    setIsSubmitting(true);
+    try {
+      const result = await requestPublicApi("/ai/triage", {
+        method: "POST",
+        body: JSON.stringify({ question: text }),
+      });
+      setMessages((current) => [
+        ...current,
+        {
+          id: `${Date.now()}-assistant`,
+          role: "assistant",
+          text: result.reply,
+          department: result.department,
+          urgency: result.urgency,
+          doctors: result.doctors,
+        },
+      ]);
+    } catch (error) {
+      toast.error(error.message || "The health assistant is unavailable.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -42,7 +63,7 @@ export function AssistantPreview() {
         </span>
         <div>
           <h2 className="font-bold">CareSync Assistant</h2>
-          <p className="text-xs text-white/75">Preview interface · not connected</p>
+          <p className="text-xs text-white/75">AI care navigation · not a diagnosis</p>
         </div>
         <Sparkles aria-hidden="true" className="ml-auto text-gold" size={19} />
       </div>
@@ -54,8 +75,8 @@ export function AssistantPreview() {
           </span>
           <p className="rounded-2xl rounded-tl-sm bg-lilac px-4 py-3 text-sm leading-6 text-ink">
             I can help you explore CareSync&apos;s departments and specialist
-            directory. This preview can&apos;t assess symptoms or offer medical
-            advice.
+            explore care specialties. I can&apos;t diagnose or replace a
+            healthcare professional.
           </p>
         </div>
         {messages.map((message) => (
@@ -72,6 +93,39 @@ export function AssistantPreview() {
             >
               {message.text}
             </p>
+            {message.role === "assistant" &&
+              (message.department || message.urgency) && (
+              <div className="mt-3 max-w-[90%] space-y-2 rounded-xl border border-line bg-white p-3 text-xs text-ink">
+                {message.department && (
+                  <p>
+                    Suggested department:{" "}
+                    <strong>{message.department}</strong>
+                  </p>
+                )}
+                {message.urgency && (
+                  <p
+                    className={
+                      message.urgency === "emergency"
+                        ? "font-bold text-red-700"
+                        : "text-muted"
+                    }
+                  >
+                    {message.urgency === "emergency"
+                      ? "Seek emergency help now."
+                      : `${message.urgency} care guidance`}
+                  </p>
+                )}
+                {message.doctors?.map((doctor) => (
+                  <Link
+                    className="block font-semibold text-plum hover:underline"
+                    href={`/book/${encodeURIComponent(doctor.id)}`}
+                    key={doctor.id}
+                  >
+                    Book with {doctor.operatorName} · {doctor.location}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         ))}
         {!messages.length && (
@@ -107,10 +161,16 @@ export function AssistantPreview() {
           <button
             aria-label="Send message"
             className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-plum text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={!question.trim()}
+            disabled={!question.trim() || isSubmitting}
             type="submit"
           >
-            <ArrowUp aria-hidden="true" size={19} />
+            {isSubmitting ? (
+              <span aria-label="Getting guidance" className="animate-pulse">
+                …
+              </span>
+            ) : (
+              <ArrowUp aria-hidden="true" size={19} />
+            )}
           </button>
         </div>
         <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted">
@@ -119,8 +179,9 @@ export function AssistantPreview() {
             className="mt-0.5 shrink-0 text-plum"
             size={15}
           />
-          Not for emergencies or medical decisions. AI recommendations do not
-          replace professional medical advice.
+          Your message is sent to Google Gemini for processing. Avoid personal
+          identifiers. This tool is not for emergencies, diagnosis, or
+          treatment; AI guidance does not replace professional medical advice.
         </p>
       </form>
     </section>
