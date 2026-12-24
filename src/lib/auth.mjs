@@ -103,12 +103,25 @@ export const auth = betterAuth({
   plugins: [
     jwt({
       jwt: {
-        definePayload: ({ user }) => ({
-          sub: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        }),
+        definePayload: async ({ user }) => {
+          const doctorProfile =
+            user.role === "operator"
+              ? await database.collection("doctor_profiles").findOne(
+                  { userId: user.id },
+                  { projection: { _id: 1, clinic: 1, operatorName: 1 } },
+                )
+              : null;
+
+          return {
+            sub: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            doctorId: doctorProfile?._id.toString() ?? null,
+            doctorName: doctorProfile?.operatorName || user.name,
+            clinic: doctorProfile?.clinic || "",
+          };
+        },
       },
     }),
   ],

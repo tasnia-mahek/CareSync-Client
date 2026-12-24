@@ -1,21 +1,22 @@
 import { Suspense } from "react";
-import {
-  ProtectedPlaceholder,
-  ProtectedPlaceholderLoading,
-} from "@/components/shared/ProtectedPlaceholder";
+import { AdminDashboard } from "@/components/dashboards/AdminDashboard";
+import { ProtectedPlaceholderLoading } from "@/components/shared/ProtectedPlaceholder";
+import { requireCurrentUser } from "@/lib/current-user.mjs";
 
 export const metadata = {
   title: "Admin dashboard",
+  description: "Manage CareSync users, doctors, and platform activity.",
 };
+
+async function AdminDashboardContent() {
+  await requireCurrentUser("admin");
+  return <AdminDashboard />;
+}
 
 export default function AdminDashboardPage() {
   return (
     <Suspense fallback={<ProtectedPlaceholderLoading />}>
-      <ProtectedPlaceholder
-        description="This restricted CareSync workspace is reserved for platform administration."
-        requiredRole="admin"
-        title="Admin dashboard"
-      />
+      <AdminDashboardContent />
     </Suspense>
   );
 }

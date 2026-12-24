@@ -4,7 +4,7 @@ Responsive telehealth and specialist booking UI built with Next.js App Router, J
 
 ## Requirements
 
-- Node.js 20.9 or newer
+- Node.js 20.19 or newer
 - npm
 
 ## Local setup
@@ -34,5 +34,7 @@ implemented.
 - `/about` — About CareSync
 - `/contact` — Contact form preview
 - `/login` and `/register` — Email/password and Google login, registration
-- `/dashboard/patient`, `/dashboard/operator`, `/dashboard/admin` — Role-protected placeholders
+- `/dashboard/patient` — Appointments, payment receipts, prescriptions, and consultation notes
+- `/dashboard/operator` — Doctor profile, slots, patient queue, consultation documents, and analytics
+- `/dashboard/admin` — Doctor verification, role management, platform analytics, and payment audit
 - `/profile` — Signed-in account details placeholder

@@ -1,21 +1,22 @@
 import { Suspense } from "react";
-import {
-  ProtectedPlaceholder,
-  ProtectedPlaceholderLoading,
-} from "@/components/shared/ProtectedPlaceholder";
+import { PatientDashboard } from "@/components/dashboards/PatientDashboard";
+import { ProtectedPlaceholderLoading } from "@/components/shared/ProtectedPlaceholder";
+import { requireCurrentUser } from "@/lib/current-user.mjs";
 
 export const metadata = {
   title: "Patient dashboard",
+  description: "View your appointments, payment history, and care documents.",
 };
+
+async function PatientDashboardContent() {
+  await requireCurrentUser("patient");
+  return <PatientDashboard />;
+}
 
 export default function PatientDashboardPage() {
   return (
     <Suspense fallback={<ProtectedPlaceholderLoading />}>
-      <ProtectedPlaceholder
-        description="Your personal CareSync area is ready for future care coordination features."
-        requiredRole="patient"
-        title="Patient dashboard"
-      />
+      <PatientDashboardContent />
     </Suspense>
   );
 }
