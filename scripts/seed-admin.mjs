@@ -9,7 +9,10 @@ if (!password) {
   throw new Error("ADMIN_SEED_PASSWORD must be set in client/.env.local.");
 }
 
-const passwordError = getRegistrationError({ password });
+const passwordError = getRegistrationError({
+  name: "CareSync Administrator",
+  password,
+});
 if (passwordError) {
   throw new Error(`ADMIN_SEED_PASSWORD is invalid: ${passwordError}`);
 }

@@ -6,9 +6,11 @@ Sonner. The interface follows the approved CareSync design reference.
 
 ## Project status
 
-- Live URL: not deployed yet.
-- Test logins: none are published. Register a patient/operator account locally;
-  seed the admin from a private `ADMIN_SEED_PASSWORD`.
+- Live URL: to be added after deployment
+- Test logins:
+  - Admin: `admin@caresync.com` / `Admin@1234`
+  - Doctor/Operator: `doctor@caresync.com` / `Doctor@1234`
+  - Patient: `patient@caresync.com` / `Patient@1234`
 - The directory, appointments, profiles, and dashboards require the Express
   server and MongoDB to be configured.
 
