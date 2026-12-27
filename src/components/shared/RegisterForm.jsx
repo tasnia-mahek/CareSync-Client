@@ -84,7 +84,7 @@ export function RegisterForm() {
           />
           <input
             autoComplete="name"
-            className="auth-icon-input field-control"
+            className="icon-input field-control"
             maxLength={100}
             name="name"
             placeholder="Your full name"
@@ -102,7 +102,7 @@ export function RegisterForm() {
           />
           <input
             autoComplete="email"
-            className="auth-icon-input field-control"
+            className="icon-input field-control"
             maxLength={254}
             name="email"
             placeholder="you@example.com"
@@ -143,7 +143,7 @@ export function RegisterForm() {
           />
           <input
             autoComplete="new-password"
-            className="auth-icon-input auth-password-input field-control"
+            className="icon-input auth-password-input field-control"
             maxLength={128}
             minLength={6}
             name="password"

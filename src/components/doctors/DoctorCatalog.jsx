@@ -94,7 +94,7 @@ export function DoctorCatalog() {
                   size={17}
                 />
                 <input
-                  className="field-control pl-10"
+                  className="icon-input field-control"
                   onChange={(event) => updateFilter(setKeyword, event.target.value)}
                   placeholder="Name, city, specialty"
                   value={keyword}
