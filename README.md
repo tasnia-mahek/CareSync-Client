@@ -40,7 +40,7 @@ Better Auth serves `/api/auth/*`. To create `admin@caresync.com`, set a private
 - `/doctors` and `/departments` — live, verified clinician search and
   department listings with empty states.
 - `/book/[doctorId]` — select a live slot, describe the visit, and start
-  SSLCommerz Sandbox checkout.
+  Stripe Checkout in BDT.
 - `/payment/success`, `/payment/fail`, `/payment/cancel` — payment status
   screens; success is shown only after the server confirms a paid record.
 - `/about`, `/contact`, `/how-it-works` — platform standards, clinic directory,
@@ -57,12 +57,11 @@ Better Auth serves `/api/auth/*`. To create `admin@caresync.com`, set a private
 - `/profile` — account details, phone, bio, billing address, and avatar upload.
 
 Avatar upload uses the server-side ImgBB proxy; the key stays in `server/.env`.
-Checkout requires `SSLCZ_STORE_ID`, `SSLCZ_STORE_PASSWORD`, and a publicly
-reachable `SERVER_PUBLIC_URL` in `server/.env`. SSLCommerz cannot call a local
-`localhost` callback; use a public HTTPS deployment or tunnel for sandbox
-testing. Gemini requires a server-side `GEMINI_API_KEY`; symptom text is sent
-to Google for processing with interaction storage disabled. Do not enter
-identifying or emergency information.
+Checkout requires a Stripe test-mode `STRIPE_SECRET_KEY` in `server/.env`.
+Configure `STRIPE_WEBHOOK_SECRET` for webhooks; local success-page verification
+works without it. Gemini requires a server-side `GEMINI_API_KEY`; symptom text
+is sent to Google for processing with interaction storage disabled. Do not
+enter identifying or emergency information.
 
 ## Deployment
 
@@ -87,4 +86,5 @@ or rewrite Next.js routes to Express.
 - [Better Auth](https://www.better-auth.com/docs)
 - [Google Gemini Interactions API](https://ai.google.dev/gemini-api/docs/interactions)
 - [Google Gemini models](https://ai.google.dev/gemini-api/docs/models)
-- [SSLCommerz developer portal](https://developer.sslcommerz.com/doc/v4/)
+- [Stripe Checkout](https://docs.stripe.com/checkout/quickstart)
+- [Stripe webhooks](https://docs.stripe.com/webhooks)

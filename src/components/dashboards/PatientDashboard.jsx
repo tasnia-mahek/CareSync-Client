@@ -171,11 +171,11 @@ export function PatientDashboard() {
   async function payForAppointment(appointment) {
     setPayingId(appointment.id);
     try {
-      const result = await requestServerApi("/payments/sslcommerz/session", {
+      const result = await requestServerApi("/payments/stripe/checkout-session", {
         method: "POST",
         body: JSON.stringify({ appointmentId: appointment.id }),
       });
-      window.location.assign(result.gatewayUrl);
+      window.location.assign(result.url);
     } catch (error) {
       toast.error(error.message || "Unable to start payment.");
       setPayingId(null);

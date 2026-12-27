@@ -25,7 +25,7 @@ const steps = [
   {
     title: "Review your visit",
     description:
-      "Review your appointment details and consultation fee, then complete checkout through SSLCommerz Sandbox.",
+      "Review your appointment details and consultation fee, then complete checkout securely with Stripe.",
     icon: ClipboardList,
   },
   {

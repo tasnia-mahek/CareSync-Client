@@ -10,7 +10,7 @@ const messages = {
   fail: {
     title: "Payment was not completed",
     description:
-      "The gateway did not confirm this payment. You can retry from your patient dashboard.",
+      "The payment could not be completed or the checkout session expired. You can retry from your patient dashboard.",
   },
   cancel: {
     title: "Payment cancelled",
@@ -22,49 +22,62 @@ const messages = {
 export function PaymentResult({ outcome }) {
   const searchParams = useSearchParams();
   const reference = searchParams.get("reference");
+  const sessionId = searchParams.get("session_id");
   const [result, setResult] = useState(null);
   const verification =
     outcome !== "success"
       ? "not-applicable"
-      : !reference
+      : !sessionId
         ? "unavailable"
-        : result?.reference === reference
+        : result?.sessionId === sessionId
           ? result.status
           : "checking";
 
   useEffect(() => {
-    if (outcome !== "success" || !reference) return;
+    if (outcome !== "success" || !sessionId) return;
 
     let active = true;
     requestServerApi(
-      `/patient/appointments/reference/${encodeURIComponent(reference)}`,
+      "/payments/stripe/verify-session",
+      {
+        method: "POST",
+        body: JSON.stringify({ sessionId }),
+      },
     )
-      .then((appointment) => {
+      .then((paymentResult) => {
         if (!active) return;
         setResult({
-          reference,
-          status:
-            appointment.paymentStatus === "paid" ? "verified" : "unconfirmed",
+          sessionId,
+          reference: paymentResult.reference,
+          status: {
+            paid: "verified",
+            failed: "failed",
+            expired: "expired",
+            pending: "unconfirmed",
+            unpaid: "unconfirmed",
+          }[paymentResult.status] || "unconfirmed",
         });
       })
       .catch((error) => {
         if (!active) return;
-        setResult({ reference, status: "unavailable" });
+        setResult({ sessionId, status: "unavailable" });
         toast.error(error.message || "Unable to verify this payment.");
       });
 
     return () => {
       active = false;
     };
-  }, [outcome, reference]);
+  }, [outcome, sessionId]);
 
+  const displayOutcome =
+    verification === "failed" || verification === "expired" ? "fail" : outcome;
   const content =
-    outcome === "success"
+    displayOutcome === "success"
       ? verification === "verified"
         ? {
             title: "Payment confirmed",
             description:
-              "SSLCommerz verified the payment. Your appointment is confirmed.",
+              "Stripe verified the payment. Your appointment is confirmed.",
           }
         : verification === "checking"
           ? {
@@ -83,19 +96,19 @@ export function PaymentResult({ outcome }) {
                 description:
                   "We could not verify the transaction from this browser. Check your patient dashboard or contact support.",
               }
-      : messages[outcome];
+      : messages[displayOutcome];
 
   return (
     <section className="site-container py-16 sm:py-24">
       <article className="mx-auto max-w-xl rounded-3xl border border-line bg-white p-7 text-center shadow-[0_16px_50px_rgba(42,20,48,0.08)] sm:p-10">
-        <p className="eyebrow">SSLCommerz Sandbox</p>
+        <p className="eyebrow">Stripe Checkout · BDT</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.05em] text-ink">
           {content.title}
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">{content.description}</p>
-        {reference && (
+        {(result?.reference || reference) && (
           <p className="mt-5 rounded-xl bg-lilac/30 px-4 py-3 text-sm text-ink">
-            Booking reference: <strong>{reference}</strong>
+            Booking reference: <strong>{result?.reference || reference}</strong>
           </p>
         )}
         <Link className="button-primary mt-7 inline-flex" href="/dashboard/patient">

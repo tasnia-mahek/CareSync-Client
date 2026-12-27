@@ -60,11 +60,11 @@ export function BookingForm({ doctorId }) {
         body: JSON.stringify({ slotId, symptoms }),
       });
       try {
-        const payment = await requestServerApi("/payments/sslcommerz/session", {
+        const payment = await requestServerApi("/payments/stripe/checkout-session", {
           method: "POST",
           body: JSON.stringify({ appointmentId: result.appointment.id }),
         });
-        window.location.assign(payment.gatewayUrl);
+        window.location.assign(payment.url);
       } catch (error) {
         toast.error(
           `Booking ${result.appointment.bookingReference} was saved, but payment could not start: ${error.message}`,
