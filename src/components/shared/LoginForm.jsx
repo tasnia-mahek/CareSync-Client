@@ -80,7 +80,7 @@ export function LoginForm() {
             />
             <input
               autoComplete="email"
-              className="field-control pl-10"
+              className="auth-icon-input field-control"
               maxLength={254}
               name="email"
               placeholder="you@example.com"
@@ -99,7 +99,7 @@ export function LoginForm() {
             />
             <input
               autoComplete="current-password"
-              className="field-control pr-11 pl-10"
+              className="auth-icon-input auth-password-input field-control"
               maxLength={128}
               name="password"
               placeholder="Enter your password"

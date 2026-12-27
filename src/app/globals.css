@@ -161,6 +161,16 @@ a {
   color: #778393;
 }
 
+.auth-icon-input {
+  padding-inline-start: 44px !important;
+  padding-left: 44px;
+}
+
+.auth-password-input {
+  padding-inline-end: 44px;
+  padding-right: 44px;
+}
+
 @media (max-width: 640px) {
   .site-container {
     width: min(100% - 1.5rem, 1140px);

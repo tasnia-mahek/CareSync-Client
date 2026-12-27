@@ -48,8 +48,32 @@ export function RegisterForm() {
     }
   }
 
+  async function handleGoogleSignIn() {
+    setIsSubmitting(true);
+    const redirectTo = getSafeRedirect(
+      new URLSearchParams(window.location.search).get("redirect"),
+    );
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: `${window.location.origin}${redirectTo || "/dashboard/patient"}`,
+        errorCallbackURL: "/register",
+      });
+
+      if (error) {
+        toast.error(error.message || "Google sign-in could not be started.");
+      }
+    } catch {
+      toast.error("Unable to reach CareSync. Check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
-    <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+    <>
+      <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
       <label className="block text-sm font-semibold text-ink">
         Full name
         <span className="relative mt-2 block">
@@ -60,7 +84,7 @@ export function RegisterForm() {
           />
           <input
             autoComplete="name"
-            className="field-control pl-10"
+            className="auth-icon-input field-control"
             maxLength={100}
             name="name"
             placeholder="Your full name"
@@ -78,7 +102,7 @@ export function RegisterForm() {
           />
           <input
             autoComplete="email"
-            className="field-control pl-10"
+            className="auth-icon-input field-control"
             maxLength={254}
             name="email"
             placeholder="you@example.com"
@@ -119,7 +143,7 @@ export function RegisterForm() {
           />
           <input
             autoComplete="new-password"
-            className="field-control pr-11 pl-10"
+            className="auth-icon-input auth-password-input field-control"
             maxLength={128}
             minLength={6}
             name="password"
@@ -149,6 +173,26 @@ export function RegisterForm() {
       >
         {isSubmitting ? "Creating account..." : "Create account"}
       </button>
-    </form>
+      </form>
+      <div className="my-5 flex items-center gap-3 text-xs text-muted">
+        <span className="h-px flex-1 bg-line" />
+        or
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <button
+        className="button-secondary w-full disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={isSubmitting}
+        onClick={handleGoogleSignIn}
+        type="button"
+      >
+        <span aria-hidden="true" className="font-extrabold text-plum">
+          G
+        </span>
+        Continue with Google
+      </button>
+      <p className="mt-3 text-center text-xs leading-5 text-muted">
+        Google sign-ups create patient accounts.
+      </p>
+    </>
   );
 }
