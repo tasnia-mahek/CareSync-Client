@@ -23,7 +23,7 @@ const statusStyles = {
   suspended: "bg-slate-200 text-slate-800",
 };
 
-export function OperatorProfileForm() {
+export function OperatorProfileForm({ onCancel, onProfileSaved }) {
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState(emptyProfile);
   const [isLoading, setIsLoading] = useState(true);
@@ -84,10 +84,13 @@ export function OperatorProfileForm() {
         body: JSON.stringify(body),
       });
       setProfile(result.profile);
+      onProfileSaved?.(result.profile);
       toast.success(
         result.profile.status === "suspended"
           ? "Profile saved. An administrator must reactivate your account."
-          : "Profile saved and submitted for verification.",
+          : result.profile.status === "approved"
+            ? "Profile saved. Your verification status is unchanged."
+            : "Profile saved and submitted for verification.",
       );
     } catch (error) {
       toast.error(error.message || "Unable to save your profile.");
@@ -105,27 +108,34 @@ export function OperatorProfileForm() {
           <div>
             <p className="eyebrow">Doctor profile</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.05em] text-ink">
-              Your professional details
+              {profile ? "Edit your professional details" : "Your professional details"}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
               Provide your practice information and license document for
               administrator review.
             </p>
           </div>
-          <div className="rounded-xl border border-line bg-white px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Verification status
-            </p>
-            <p className="mt-1 text-sm font-bold capitalize text-ink">
-              {isLoading ? "Loading..." : !status ? "Not submitted" : null}
-              {status && (
-                <span
-                  className={`ml-2 inline-flex rounded-full px-2.5 py-1 text-xs capitalize ${statusStyles[status]}`}
-                >
-                  {status}
-                </span>
-              )}
-            </p>
+          <div className="flex items-center gap-3">
+            {onCancel && (
+              <button className="button-secondary" onClick={onCancel} type="button">
+                Cancel
+              </button>
+            )}
+            <div className="rounded-xl border border-line bg-white px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Verification status
+              </p>
+              <p className="mt-1 text-sm font-bold capitalize text-ink">
+                {isLoading ? "Loading..." : !status ? "Not submitted" : null}
+                {status && (
+                  <span
+                    className={`ml-2 inline-flex rounded-full px-2.5 py-1 text-xs capitalize ${statusStyles[status]}`}
+                  >
+                    {status}
+                  </span>
+                )}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -248,7 +258,7 @@ export function OperatorProfileForm() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
             <p className="max-w-xl text-xs leading-5 text-muted">
               {status === "approved"
-                ? "Saving changes sends your profile back for verification."
+                ? "Unchanged details keep your approval. Changes to profile details require review."
                 : status === "suspended"
                   ? "Profile updates do not remove an administrator suspension."
                   : "New profiles and revised details are reviewed by an administrator."}

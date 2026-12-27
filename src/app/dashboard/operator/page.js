@@ -9,8 +9,8 @@ export const metadata = {
 };
 
 async function OperatorDashboardContent() {
-  await requireCurrentUser("operator");
-  return <OperatorDashboard />;
+  const user = await requireCurrentUser("operator");
+  return <OperatorDashboard user={user} />;
 }
 
 export default function OperatorDashboardPage() {
