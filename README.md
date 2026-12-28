@@ -6,7 +6,7 @@ Sonner. The interface follows the approved CareSync design reference.
 
 ## Project status
 
-- Live URL: to be added after deployment
+- Live URL: https://care-sync-client-five.vercel.app/
 - Test logins:
   - Admin: `admin@caresync.com` / `Admin@1234`
   - Doctor/Operator: `doctor@caresync.com` / `Doctor@1234`
